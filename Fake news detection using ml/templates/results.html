@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis Results - Fake News Detection</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+            margin-top: 30px;
+            margin-bottom: 30px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .logo {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .main-content {
+            padding: 40px;
+        }
+        
+        .result-card {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+            margin-bottom: 30px;
+        }
+        
+        .result-badge {
+            display: inline-block;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 1.2em;
+            margin-bottom: 20px;
+        }
+        
+        .badge-fake {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .badge-real {
+            background: #28a745;
+            color: white;
+        }
+        
+        .badge-likely-fake {
+            background: #fd7e14;
+            color: white;
+        }
+        
+        .badge-likely-real {
+            background: #20c997;
+            color: white;
+        }
+        
+        .badge-uncertain {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .confidence-meter {
+            margin: 25px 0;
+        }
+        
+        .meter-bar {
+            height: 30px;
+            background: #e9ecef;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 15px 0;
+            position: relative;
+        }
+        
+        .meter-fill {
+            height: 100%;
+            transition: width 0.5s ease-in-out;
+        }
+        
+        .real-fill {
+            background: linear-gradient(90deg, #28a745, #20c997);
+        }
+        
+        .fake-fill {
+            background: linear-gradient(90deg, #dc3545, #fd7e14);
+        }
+        
+        .probability-numbers {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-top: 10px;
+        }
+        
+        .user-info {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 2px solid #e9ecef;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .info-item {
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+        
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .btn {
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        footer {
+            background: #f8f9fa;
+            padding: 25px;
+            text-align: center;
+            color: #666;
+            border-top: 1px solid #e9ecef;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 20px;
+            }
+            
+            .action-buttons {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">FakeNewsDetector</div>
+            <div>Analysis Results</div>
+        </header>
+        
+        <div class="main-content">
+            <div class="user-info">
+                <h3>User Information</h3>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <strong>Name:</strong> {{ user_data.full_name }}
+                    </div>
+                    <div class="info-item">
+                        <strong>Email:</strong> {{ user_data.email }}
+                    </div>
+                    <div class="info-item">
+                        <strong>Phone:</strong> {{ user_data.phone }}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="result-card">
+                {% set badge_class = {
+                    'FAKE NEWS': 'badge-fake',
+                    'LIKELY FAKE': 'badge-likely-fake', 
+                    'REAL NEWS': 'badge-real',
+                    'LIKELY REAL': 'badge-likely-real',
+                    'UNCERTAIN': 'badge-uncertain'
+                } %}
+                
+                <div class="result-badge {{ badge_class[result.prediction] }}">
+                    {{ result.prediction }}
+                </div>
+                
+                <h2>Analysis Complete</h2>
+                <p>Our AI system has analyzed the provided news content and determined its authenticity.</p>
+                
+                <div class="confidence-meter">
+                    <h4>Confidence Analysis</h4>
+                    <div class="meter-bar">
+                        <div id="realBar" class="meter-fill real-fill" style="width: {{ result.real_prob * 100 }}%"></div>
+                        <div id="fakeBar" class="meter-fill fake-fill" style="width: {{ result.fake_prob * 100 }}%"></div>
+                    </div>
+                    <div class="probability-numbers">
+                        <span>Real News: {{ (result.real_prob * 100)|round(1) }}%</span>
+                        <span>Fake News: {{ (result.fake_prob * 100)|round(1) }}%</span>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 20px;">
+                    <p><strong>Overall Confidence:</strong> {{ (result.confidence * 100)|round(1) }}%</p>
+                    <p><strong>Detection Score:</strong> Fake Indicators: {{ result.fake_score }}, Real Indicators: {{ result.real_score }}</p>
+                </div>
+            </div>
+            
+            <div class="action-buttons">
+                <a href="/" class="btn btn-primary">🔍 Analyze Another News</a>
+                <a href="/admin" class="btn btn-secondary">📊 View Admin Dashboard</a>
+            </div>
+        </div>
+        
+        <footer>
+            <p>&copy; 2024 Fake News Detection System. Powered by Machine Learning.</p>
+            <p>This analysis is for educational purposes. Always verify information from multiple sources.</p>
+        </footer>
+    </div>
+</body>
+</html>
